@@ -82,7 +82,14 @@ function dmxTCCheck() {
     print("End of test");
 }
 
+
 // ----- Running the test
+const sessionName = "CHECK-TC-ERRORS--";
+
+sendStartNewSession(sessionName, "DMXA");
+
 dmxTCCheck();
+
+sendStopSession();
 
 // -------------------------------------------------------------------------------------------------------------

@@ -34,13 +34,17 @@ include(includes_path + "common_constants.dscript");
 /**
  * This function tests the read and write to / from the demux registers
  */
-function dmxCheckReadWrite() {
+function dmxCheckReadWrite(DMX, wiki_formating) {
+
+	if (typeof(wiki_formating) === 'undefined') wiki_formating = false;
 
     var ERROR_COUNTER = 0;
+    sendSelectDMX(DMX);
 
     /******************************************************************************************************************/
+    if (wiki_formating) print("<pre>")
     plotLongLine();
-	print("| Testing the read and write of the DEMUX registers...");
+	print("| Testing the read and write of the ", DMX_text(DMX), " registers...");
     print("| " + maDate());
     plotLongLine();
     print("");
@@ -58,6 +62,7 @@ function dmxCheckReadWrite() {
     readDMX_hardwareVersion(true);
 
 
+    if (wiki_formating) print("</pre>\n{{collapse(Click to see the full script report...)\n<pre>");
     /******************************************************************************************************************/
     plotLongLine();
     print("Reading the delock flags");
@@ -778,16 +783,13 @@ function dmxCheckReadWrite() {
     else    if (ERROR_COUNTER > 1) print("Oups, " + ERROR_COUNTER + " errors have been detected!");
             else print("Nice, no error detected");
 
+
     /******************************************************************************************************************/
     plotLongLine();
+    if (wiki_formating) print("</pre>\n}}");
 
-    return ERROR_COUNTER === 0;
+    /******************************************************************************************************************/
+
+    return ERROR_COUNTER;
 
 }
-
-const sessionName = "CHECK-WRITE-READ--";
-sendStartNewSession(sessionName, "");
-
-readWriteOK = dmxCheckReadWrite();
-
-sendStopSession();
