@@ -17,60 +17,59 @@
 //                              along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // -------------------------------------------------------------------------------------------------------------
 //    email                     laurent.ravera@irap.omp.eu
-//    @file                     dreLevelCheckDefaults.dscript
+//    @file                     dreCheckDefaults.dscript
 // -------------------------------------------------------------------------------------------------------------
 //    @details
 //
-//    This file checks the low level commands of the dmx_tools to read the default values of the DEMUX registers.
+//    This file checks the content of the DRE (DMXA, DMXB and RAS) registers at switch on.
 //
 // -------------------------------------------------------------------------------------------------------------
 
 // imports
 const includes_path = "../../includes/";
 include(includes_path + "dmxTools.dscript");
+include(includes_path + "rasTools.dscript");
 include(includes_path + "common_constants.dscript");
 include(includes_path + "utilTools.dscript");
-include(includes_path + "dmxCheckDefaults.dscript");
+include(includes_path + "checkDefaults.dscript");
+
+wiki_format = true;
 
 /**
  * This function checks the default values of the registers in the DRE modules
  */
-function dreCheckDefaults() {
+function dreCheckDefaults(wiki_formating) {
 
+    // Starting the session
     const sessionName = "CHECK-DEFAULTS--";
-    wiki_formating = true;
+    sendStartNewSession(sessionName, "");
 
-    // Asking for configuration
-    const testTabText = [
-                        "DMXA",
-                        "DMXB",
-                        "DMXA+DMXB"
-                        ];
-    const iTest = getItem("Select the module to test: ", testTabText);
-    const test = testTabText[iTest];
+    // Checking if modules are connected
+    dmxA_connected = dmxAvailable(DMXA);
+    dmxB_connected = dmxAvailable(DMXB);
+    ras_connected = rasAvailable();
 
-    switch(test) {
-        case "DMXA":
-            sendStartNewSession(sessionName, test);
-            error_count_dmxa = dmxCheckDefaults(DMXA, wiki_formating);
-            print_error_message("DMXA", error_count_dmxa, wiki_formating);
-            break;
-        case "DMXB":
-            sendStartNewSession(sessionName, test);
-            error_count_dmxb = dmxCheckDefaults(DMXB, wiki_formating);
-            print_error_message("DMXB", error_count_dmxb, wiki_formating);
-            break;
-        case "DMXA+DMXB":
-            sendStartNewSession(sessionName, test);
-            error_count_dmxa = dmxCheckDefaults(DMXA, wiki_formating);
-            error_count_dmxb = dmxCheckDefaults(DMXB, wiki_formating);
-            print_error_message("DMXA", error_count_dmxa, wiki_formating);
-            print_error_message("DMXB", error_count_dmxb, wiki_formating);
-            break;
-    }
+    // Running the test
+    if (dmxA_connected) error_count_dmxa = dmxCheckDefaults(DMXA, wiki_formating);
+    if (dmxB_connected) error_count_dmxb = dmxCheckDefaults(DMXB, wiki_formating);
+    if (ras_connected) error_count_ras = rasCheckDefaults(wiki_formating);
 
-    sendStopSession();
-
+    // Tests summary
+    if (dmxA_connected) print_error_message("DMXA", error_count_dmxa, wiki_formating);
+    if (dmxB_connected) print_error_message("DMXB", error_count_dmxb, wiki_formating);
+    if (ras_connected) print_error_message("RAS", error_count_ras, wiki_formating);
 }
 
-dreCheckDefaults();
+
+/**
+ * This function is called when the script is aborted
+ */
+function onAbortScript() {
+
+	print("End of script!");
+    sendStopSession();
+}
+
+
+dreCheckDefaults(wiki_format);
+onAbortScript();

@@ -744,4 +744,14 @@ function rasInit(tMux_p, icu_p) {
 }
 
 
+/**
+* Checks if the RAS module is connected or not.
+* @return {boolean} ras_is_connected
+*/
+function rasAvailable() {
+    
+    return false;
+}
+
+
 // -------------------------------------------------------------------------------------------------------------

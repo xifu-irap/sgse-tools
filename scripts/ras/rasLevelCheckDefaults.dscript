@@ -17,27 +17,30 @@
 //                              along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // -------------------------------------------------------------------------------------------------------------
 //    email                     laurent.ravera@irap.omp.eu
-//    @file                     dmxLevelCheckDefaults.dscript
+//    @file                     rasLevelCheckDefaults.dscript
 // -------------------------------------------------------------------------------------------------------------
 //    @details
 //
-//    This file checks the low level commands of the dmx_tools to read the default values of the DEMUX registers.
+//    This file checks the default values of the RAS registers.
 //
 // -------------------------------------------------------------------------------------------------------------
 
 // imports
 const includes_path = "../../includes/";
-include(includes_path + "common_constants.dscript");
-include(includes_path + "dmxTools.dscript");
+
+include(includes_path + "rasTools.dscript");
+include(includes_path + "rasRegAddresses.dscript");
+include(includes_path + "rasCheckDefaults.dscript")
 include(includes_path + "utilTools.dscript");
-include(includes_path + "dmxCheckDefaults.dscript")
+include(includes_path + "common_constants.dscript");
+
 
 wiki_formating = true;
 const sessionName = "CHECK-DEFAULTS--";
 
-sendStartNewSession(sessionName, "DMXA");
+sendStartNewSession(sessionName, "RAS");
 
-error_count = dmxCheckDefaults(DMXA, wiki_formating);
-print_error_message("DMXA", error_count, wiki_formating);
+error_count = rasCheckDefaults(wiki_formating);
+print_error_message("RAS", error_count, wiki_formating);
 
 sendStopSession();

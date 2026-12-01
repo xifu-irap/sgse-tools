@@ -1465,8 +1465,53 @@ function readDMX_delockCounters(col_p, verbose_p) {
 	return DELOCK_COUNTERS;
 }
 
+
+/**
+* Checks if a DMX module is connected or not.
+* @param {number} id - DMX id [0, 1]
+* @return {boolean} dmx_id_is_connected
+*/
+function dmxAvailable(id) {
+    if (id !== 0 && id !== 1) {
+        throw new Error("Identifiant DMX invalide : " + id);
+    }
+
+    if (getLatestValue("DISP_SubsystemConnectionState") === -1) {
+        throw new Error("Impossible de lire l'état de l'Opal Kelly A");
+    }
+
+    // L'Opal Kelly A transporte les commandes SPI des deux DMX.
+    var opalKellyA = Number(DISP_SubsystemConnectionState[2]);
+
+    if (opalKellyA !== 1) {
+        throw new Error("Opal Kelly A indisponible (état " + opalKellyA + ")");
+    }
+   
+    if (sendSelectDMX(id) !== 0) {
+        throw new Error("Impossible de sélectionner le DMX " + id);
+    }
+
+    var statusName = id === 0
+        ? "DMXA_SPI_firstBadStatusReceivedInLastCommand"
+        : "DMXB_SPI_firstBadStatusReceivedInLastCommand";
+
+    var result = sendToDMXReadRegister(0x6000);
+
+    if (getLatestValue([indexForId(statusName)]) === -1) {
+        throw new Error("Impossible de lire le statut SPI du DMX " + id);
+    }
+
+    var status = Number(valueForId(statusName));
+    if (status === 0xFFFE) {
+        return false;
+    }
+    if (result !== 0 || status !== 0xFFFF) {
+        throw new Error("Échec de la lecture SPI du DMX " + id);
+    }
+
+    return true;
+}
+
 // -------------------------------------------------------------------------------------------------------------
-
-
 
 
