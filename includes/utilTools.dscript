@@ -355,3 +355,51 @@ function zipFitsErrorData()
 }
 
 //---------------------------------------------------------------------------------------------------------------------------------------
+// Set of functions to detect if the DMX and RAS modules are connected
+
+function requireSpiA() {
+    if (getLatestValue("DISP_SubsystemConnectionState") === -1
+            || Number(DISP_SubsystemConnectionState[2]) !== 1) {
+        throw new Error("Opal Kelly A indisponible");
+    }
+}
+
+function spiAvailable(result, statusName) {
+    if (getLatestValue([indexForId(statusName)]) === -1) {
+        throw new Error("Impossible de lire " + statusName);
+    }
+
+    var status = Number(valueForId(statusName));
+    if (status === 0xFFFE) {
+        return false;
+    }
+    if (result !== 0 || status !== 0xFFFF) {
+        throw new Error("Erreur SPI (" + statusName + ", statut 0x"
+                        + status.toString(16).toUpperCase() + ")");
+    }
+    return true;
+}
+
+function dmxAvailable(id) {
+    if (id !== 0 && id !== 1) {
+        throw new Error("Identifiant DMX invalide : " + id);
+    }
+    requireSpiA();
+
+    if (sendSelectDMX(id) !== 0) {
+        throw new Error("Impossible de sélectionner le DMX " + id);
+    }
+    var statusName = id === 0
+        ? "DMXA_SPI_firstBadStatusReceivedInLastCommand"
+        : "DMXB_SPI_firstBadStatusReceivedInLastCommand";
+
+    return spiAvailable(sendToDMXReadRegister(0x6000), statusName);
+}
+
+function rasAvailable() {
+    requireSpiA();
+    return spiAvailable(sendToRASReadRegister(0x0600),
+                        "RAS_SPI_firstBadStatusReceivedInLastCommand");
+}
+
+//---------------------------------------------------------------------------------------------------------------------------------------

@@ -33,7 +33,7 @@ const fileConversionDurationInS = 50;
 
 // -------------------------------------------------------------------------------------------------------------
 
-function configure_noise_test() {
+function global_configuration() {
 
     print(TAB1 + "Switching the feedback OnOff to ON for all the columns:");
 	setDMX_safeFeedbackOnOff([ON, ON, ON, ON]);
@@ -53,8 +53,7 @@ function configure_noise_test() {
     }
 }
 
-
-function measure_noise_data(fdbk_V, ofco_coarse_V, boxcarL) {
+function specific_configuration(fdbk_V, ofco_coarse_V, boxcarL) {
 
     print(TAB2 + "Measurement for Feedback at " + fdbk_V + " V and Ofco coarse at " + ofco_coarse_V + " V and Boxcar length = " + boxcarL);
 
@@ -73,27 +72,30 @@ function measure_noise_data(fdbk_V, ofco_coarse_V, boxcarL) {
 
     // Setting the boxcar length
     setDMX_boxcarLength(makeArray(DMX_NB_COL, boxcarL));
+}
 
-    // Opening a new session
-    const sessionName = confName + "-BXL" + ("0" + boxcarL).slice(-1) + "_FDBK" + toStringWithNoSigns(fdbk_V, "V") + "_OFCO" + toStringWithNoSigns(ofco_coarse_V, "V");
-    sendStartNewSession(sessionName, "");
+function measure_dumps() {
 
     // Measuring several dump files (will be averaged during data processing)
     print(TAB2+TAB1 + "Measuring " + nbDumpFiles + " dump files...");
     for (var i = 0; i < nbDumpFiles; i++) sendToDMXGoToDumpMode();
 
-	
-    // Measuring error data
+    // Preparation for the error data measurement to come
     sendToDMXGoToErrorSignalMode();
+}
+
+function measure_error_data(dmx_connected_code) {
+	
 	print(TAB2+TAB1 + "Measuring error data during " + errorFileDurationInS + " seconds...");
-    sendToDMXSaveScienceRaw(errorFilenames, errorFileDurationInS * 1000, 0xF, 0);
+    sendToDMXSaveScienceRaw(errorFilenames, errorFileDurationInS * 1000, 0xF, dmx_connected_code);
     waitMs(errorFileDurationInS * 1000 + 1000);
 
 	print(TAB2+"Waiting for file conversion...");
 	waitMs(fileConversionDurationInS*1000);
-	
-	print("Processing data ...")
-	output = copyDirToBackupDirAndExecuteBat(analysis_tools_path,".\\SCRIPTS_ANALYSE\\dmx-dm","do_processing.bat")
 }
 
 // -------------------------------------------------------------------------------------------------------------
+
+    // Opening a new session
+    const sessionName = confName + "-BXL" + ("0" + boxcarL).slice(-1) + "_FDBK" + toStringWithNoSigns(fdbk_V, "V") + "_OFCO" + toStringWithNoSigns(ofco_coarse_V, "V");
+    sendStartNewSession(sessionName, "");
