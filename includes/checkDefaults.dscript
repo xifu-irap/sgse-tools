@@ -566,7 +566,7 @@ function rasCheckDefaults(wiki_formating) {
     var expected_value = 0x000000000000;
     for (var id=0; id<NB_PS; id++) {
         print(TAB1 + "PS" + id);
-        var initial_value = readRAS_addressSequence(id);
+        initial_value = readRAS_addressSequence(id);
         print(TAB2 + "Initial value is: " + initial_value);
         print(TAB2 + "Expected value is: " + expected_value);
         ERROR_COUNTER = error_manager(initial_value, expected_value, ERROR_COUNTER, TAB2);
@@ -587,34 +587,15 @@ function rasCheckDefaults(wiki_formating) {
     /* DAC_LEVELS **************************************************************************************************/
     plotLongLine();
     print("Testing DAC LEVELS registers:");
-    // PS_LOW
-    print(TAB1 + "PS_LOW register:");
+    DAC_names = ["PS_LOW", "PS_HIGH", "GS_LOW", "GS_HIGH"];
     expected_value = 0;
-    initial_value = readRAS_DAC(O);
-    print(TAB2 + "Initial value is: " + initial_value);
-    print(TAB2 + "Expected value is: " + expected_value);
-    ERROR_COUNTER = error_manager(initial_value, expected_value, ERROR_COUNTER, TAB2);
-    // PS_HIGH
-    print(TAB1 + "PS_HIGH register:");
-    expected_value = 0;
-    initial_value = readRAS_DAC(1);
-    print(TAB2 + "Initial value is: " + initial_value);
-    print(TAB2 + "Expected value is: " + expected_value);
-    ERROR_COUNTER = error_manager(initial_value, expected_value, ERROR_COUNTER, TAB2);
-    // GS_LOW
-    print(TAB1 + "GS_LOW register:");
-    expected_value = 0;
-    initial_value = readRAS_DAC(2);
-    print(TAB2 + "Initial value is: " + initial_value);
-    print(TAB2 + "Expected value is: " + expected_value);
-    ERROR_COUNTER = error_manager(initial_value, expected_value, ERROR_COUNTER, TAB2);
-    // GS_HIGH
-    print(TAB1 + "GS_HIGH register:");
-    expected_value = 0;
-    initial_value = readRAS_DAC(3);
-    print(TAB2 + "Initial value is: " + initial_value);
-    print(TAB2 + "Expected value is: " + expected_value);
-    ERROR_COUNTER = error_manager(initial_value, expected_value, ERROR_COUNTER, TAB2);
+    for (dac=0; dac<4; dac++) {
+        print(TAB1 + DAC_names[dac] + " register:");
+        initial_value = readRAS_DAC(dac);
+        print(TAB2 + "Initial value is: " + initial_value);
+        print(TAB2 + "Expected value is: " + expected_value);
+        ERROR_COUNTER = error_manager(initial_value, expected_value, ERROR_COUNTER, TAB2);
+    }
 
     /* SEQ_MODE **************************************************************************************************/
     plotLongLine();

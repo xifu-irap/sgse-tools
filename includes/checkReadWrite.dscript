@@ -17,7 +17,7 @@
 //                              along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // -------------------------------------------------------------------------------------------------------------
 //    email                     laurent.ravera@irap.omp.eu
-//    @file                     dmxCheckReadWrite.dscript
+//    @file                     checkReadWrite.dscript
 // -------------------------------------------------------------------------------------------------------------
 //    @details
 //
@@ -25,11 +25,6 @@
 //
 // -------------------------------------------------------------------------------------------------------------
 
-// imports
-const includes_path = "../../includes/";
-include(includes_path + "dmxTools.dscript");
-include(includes_path + "utilTools.dscript");
-include(includes_path + "common_constants.dscript");
 
 /**
  * This function tests the read and write to / from the demux registers
@@ -792,4 +787,214 @@ function dmxCheckReadWrite(DMX, wiki_formating) {
 
     return ERROR_COUNTER;
 
+}
+
+
+
+function rasCheckReadWrite(wiki_formating) {
+
+	if (typeof(wiki_formating) === 'undefined') wiki_formating = false;
+
+    var ERROR_COUNTER = 0;
+
+    /******************************************************************************************************************/
+    if (wiki_formating) print("<pre>")
+    plotLongLine();
+    print("| Testing the read and write of the RAS registers...");
+
+    print("| " + maDate());
+
+
+    /******************************************************************************************************************/
+    plotLongLine();
+    print("Reading the firmware version");
+    readRAS_firmwareVersion(true);
+
+
+    /******************************************************************************************************************/
+    plotLongLine();
+    print("Reading the hardware version");
+    readRAS_hardwareVersion(true);
+    plotLongLine();
+
+
+    if (wiki_formating) print("</pre>\n{{collapse(Click to see the full script report...)\n<pre>");
+
+
+    /* SEQ_PS **************************************************************************************************/
+    plotLongLine();
+    print("Testing the SEQ_PS registers:");
+    var new_value = seqDefault;
+    for (var id=0; id<NB_PS; id++) {
+        print(TAB1 + "PS" + id);
+        initial_value = readRAS_addressSequence(id);
+        print(TAB2 + "Initial value is: " + initial_value);
+        print(TAB2 + "Setting new value to: " + new_value[id]);
+        checked_value = readRAS_addressSequence(id);
+        print(TAB2 + "Reading the new value: " + checked_value);
+        print(TAB1 + "Setting back the initial value...");
+        setRAS_addressSequence(id, initial_value);
+        ERROR_COUNTER = error_manager(new_value[id], checked_value, ERROR_COUNTER, TAB2);
+    }
+
+    /* SEQ_GS **************************************************************************************************/
+    plotLongLine();
+    print("Testing the SEQ_GS registers:");
+    new_value = seqDefault;
+    for (id=NB_PS; id<NB_PS+NB_GS; id++) {
+        print(TAB1 + "GS" + id-NB_PS);
+        initial_value = readRAS_addressSequence(id);
+        print(TAB2 + "Initial value is: " + initial_value);
+        print(TAB2 + "Setting new value to: " + new_value[id]);
+        setRAS_addressSequence(id, new_value[id]);
+        checked_value = readRAS_addressSequence(id);
+        print(TAB2 + "Reading the new value: " + checked_value);
+        print(TAB1 + "Setting back the initial value...");
+        setRAS_addressSequence(id, initial_value);
+        ERROR_COUNTER = error_manager(new_value[id], checked_value, ERROR_COUNTER, TAB2);
+    }
+
+    /* DAC_LEVELS **************************************************************************************************/
+    plotLongLine();
+    print("Testing DAC LEVELS registers:");
+    DAC_names = ["PS_LOW", "PS_HIGH", "GS_LOW", "GS_HIGH"];
+    new_value = [0x111, 0x222, 0x444, 0x555];
+    for (dac=0; dac<4; dac++) {
+        print(TAB1 + DAC_names[dac] + " register:");
+        initial_value = readRAS_DAC(dac);
+        print(TAB2 + "Initial value is: " + initial_value);
+        print(TAB2 + "Setting new value to: " + new_value[dac]);
+        setRAS_DAC(dac, new_value[dac]);
+        checked_value = readRAS_DAC(dac);
+        print(TAB2 + "Reading the new value: " + checked_value);
+        print(TAB1 + "Setting back the initial value...");
+        setRAS_DAC(dac, initial_value);
+        ERROR_COUNTER = error_manager(new_value[dac], checked_value, ERROR_COUNTER, TAB2);
+    }
+
+    /* SEQ_MODE **************************************************************************************************/
+    plotLongLine();
+    print("Testing SEQ_MODE register:");
+    new_value = 1;
+    initial_value = readRAS_seqMode();
+    print(TAB1 + "Initial value is: " + initial_value);
+    print(TAB1 + "Setting new value to: " + new_value);
+    setRAS_seqMode(new_value);
+    checked_value = readRAS_seqMode();
+    print(TAB1 + "Reading the new value: " + checked_value);
+    print(TAB1 + "Setting back the initial value...");
+    setRAS_seqMode(initial_value);
+    ERROR_COUNTER = error_manager(new_value, checked_value, ERROR_COUNTER, TAB1);
+
+    /* SEQ_DELAY **************************************************************************************************/
+    plotLongLine();
+    print("Testing SEQ_DELAY register:");
+    new_value = 33;
+    initial_value = readRAS_seqDelay();
+    print(TAB1 + "Initial value is: " + initial_value);
+    print(TAB1 + "Setting new value to: " + new_value);
+    setRAS_seqDelay(new_value);
+    checked_value = readRAS_seqDelay();
+    print(TAB1 + "Reading the new value: " + checked_value);
+    print(TAB1 + "Setting back the initial value...");
+    setRAS_seqDelay(initial_value);
+    ERROR_COUNTER = error_manager(new_value, checked_value, ERROR_COUNTER, TAB1);
+
+    /* OVERLAP **************************************************************************************************/
+    plotLongLine();
+    print("Testing OVERLAP registers:");
+    print(TAB1 + "PS OVERLAP:");
+    new_value = 3;
+    initial_value = readRAS_psOverlap();
+    print(TAB2 + "Initial value is: " + initial_value);
+    print(TAB2 + "Setting new value to: " + new_value);
+    setRAS_psOverlap(new_value);
+    checked_value = readRAS_psOverlap();
+    print(TAB2 + "Reading the new value: " + checked_value);
+    print(TAB2 + "Setting back the initial value...");
+    setRAS_psOverlap(initial_value);
+    ERROR_COUNTER = error_manager(new_value, checked_value, ERROR_COUNTER, TAB2);
+    print(TAB1 + "GS OVERLAP:");
+    new_value = -3;
+    initial_value = readRAS_gsOverlap();
+    print(TAB2 + "Initial value is: " + initial_value);
+    print(TAB2 + "Setting new value to: " + new_value);
+    setRAS_gsOverlap(new_value);
+    checked_value = readRAS_gsOverlap();
+    print(TAB2 + "Reading the new value: " + checked_value);
+    print(TAB2 + "Setting back the initial value...");
+    setRAS_gsOverlap(initial_value);
+    ERROR_COUNTER = error_manager(new_value, checked_value, ERROR_COUNTER, TAB2);
+
+    /* TMUX **************************************************************************************************/
+    plotLongLine();
+    print("Testing TMUX register:");
+    new_value = 12;
+    initial_value = readRAS_tMux();
+    print(TAB1 + "Initial value is: " + initial_value);
+    print(TAB1 + "Setting new value to: " + new_value);
+    setRAS_tMux(new_value);
+    checked_value = readRAS_tMux();
+    print(TAB1 + "Reading the new value: " + checked_value);
+    print(TAB1 + "Setting back the initial value...");
+    setRAS_tMux(initial_value);
+    ERROR_COUNTER = error_manager(new_value, checked_value, ERROR_COUNTER, TAB2);
+
+    /* TEST_PATTERN ***************************************************************************************************/
+    plotLongLine();
+    print("Testing the TEST_PATTERN registers:");
+    new_value = [
+        [Math.pow(2, 12)-1, 1, 2, 3],
+        [55, 56, 57, Math.pow(2, 16)-1],
+        [2, 4, 6, 8],
+        [-10, 12, -14, 16],
+        [Math.pow(2, 16)-1, 0, Math.pow(2, 15), 0]
+    ]
+    initial_value = readRAS_testPattern();
+    print(TAB1 + "Initial value is: " + initial_value);
+    print(TAB1 + "Setting new value to: " + new_value);
+    setRAS_testPattern(new_value);
+    checked_value = readRAS_testPattern();
+    print(TAB1 + "Reading the new value: " + checked_value);
+    print(TAB1 + "Setting back the initial value...");
+    setRAS_testPattern(initial_value);
+    ERROR_COUNTER = error_manager(new_value, checked_value, ERROR_COUNTER, TAB1);
+
+    /* TEST_PATTERN_ENABLE ********************************************************************************************/
+    plotLongLine();
+    print("Testing the TEST_PATTERN_ENABLE register:");
+    new_value = [true, true, 5];
+    initial_value = readRAS_testPatternEnable();
+    print(TAB1 + "Initial value is: " + initial_value);
+    print(TAB1 + "Setting new value to: " + new_value);
+    setRAS_testPatternEnable(new_value);
+    checked_value = readRAS_testPatternEnable();
+    print(TAB1 + "Reading the new value: " + checked_value);
+    print(TAB1 + "Setting back the initial value...");
+    setRAS_testPattern(initial_value);
+    ERROR_COUNTER = error_manager(new_value, checked_value, ERROR_COUNTER, TAB1);
+
+    /******************************************************************************************************************/
+    plotLongLine();
+    if (wiki_formating) print("</pre>\n}}");
+
+    /******************************************************************************************************************/
+
+    return ERROR_COUNTER;
+}
+
+
+function print_error_message(module, ERROR_COUNTER, wiki_formating)
+{
+	if (typeof(wiki_formating) === 'undefined') wiki_formating = false;
+	if (wiki_formating) print("<pre>");
+
+	plotLongLine();
+    print("Test summary for ", module)
+	if (ERROR_COUNTER === 1) print("Oups, " + ERROR_COUNTER + " error has been detected!");
+	else    if (ERROR_COUNTER > 1) print("Oups, " + ERROR_COUNTER + " errors have been detected!");
+		else print("Nice, no error detected");
+	plotLongLine();
+	
+	if (wiki_formating) print("</pre>");
 }

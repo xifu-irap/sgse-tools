@@ -17,7 +17,7 @@
 //                              along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // -------------------------------------------------------------------------------------------------------------
 //    email                     laurent.ravera@irap.omp.eu
-//    @file                     dmxLevelCheckReadWrite.dscript
+//    @file                     dreCheckReadWrite.dscript
 // -------------------------------------------------------------------------------------------------------------
 //    @details
 //
@@ -25,19 +25,54 @@
 //
 // -------------------------------------------------------------------------------------------------------------
 
+
 // imports
 const includes_path = "../../includes/";
-include(includes_path + "common_constants.dscript");
 include(includes_path + "dmxTools.dscript");
+include(includes_path + "rasTools.dscript");
+include(includes_path + "rasSequences.dscript");
+include(includes_path + "common_constants.dscript");
 include(includes_path + "utilTools.dscript");
-include(includes_path + "dmxCheckReadWrite.dscript")
+include(includes_path + "checkReadWrite.dscript");
 
-wiki_formating = true;
-const sessionName = "CHECK-READWRITE-";
+wiki_format = true;
 
-sendStartNewSession(sessionName, "DMXA");
+/**
+ * This function checks the read and write in the DMX modules registers
+ */
+function dreCheckReadWrite(wiki_formating) {
 
-error_count = dmxCheckReadWrite(DMXA, wiki_formating);
-print_error_message("DMXA", error_count, wiki_formating);
+    // Starting the session
+    const sessionName = "CHECK-READWRITE-";
+    sendStartNewSession(sessionName, "");
 
-sendStopSession();
+    // Checking if modules are connected
+    dmxA_connected = dmxAvailable(DMXA);
+    dmxB_connected = dmxAvailable(DMXB);
+    ras_connected = rasAvailable();
+
+    // Running the test
+    if (dmxA_connected) error_count_dmxa = dmxCheckReadWrite(DMXA, wiki_formating);
+    if (dmxB_connected) error_count_dmxb = dmxCheckReadWrite(DMXB, wiki_formating);
+    if (ras_connected) error_count_ras = dmxCheckReadWrite(wiki_formating);
+
+    // Tests summary
+    if (dmxA_connected) print_error_message("DMXA", error_count_dmxa, wiki_formating);
+    if (dmxB_connected) print_error_message("DMXB", error_count_dmxb, wiki_formating);
+    if (ras_connected) print_error_message("RAS", error_count_ras, wiki_formating);
+}
+
+
+/**
+ * This function is called when the script is aborted
+ */
+function onAbortScript() {
+
+	print("End of script!");
+    sendStopSession();
+}
+
+
+dreCheckReadWrite(wiki_format);
+onAbortScript();
+
