@@ -61,6 +61,8 @@ function noise_errorOnly() {
     if (dmxA_connected && dmxB_connected) dmx_connected_code = 2;
 
     if (dmxA_connected) {
+        plotLongLine();
+        print("Configuration and dump measurements for DMXA...");
         sendSelectDMX(DMXA);
         global_configuration();
         specific_configuration(fdbk_V, ofco_coarse_V, boxcarL);
@@ -68,12 +70,16 @@ function noise_errorOnly() {
     }
 
     if (dmxB_connected) {
+        plotLongLine();
+        print("Configuration and dump measurements for DMXB...");
         sendSelectDMX(DMXB);
         global_configuration();
         specific_configuration(fdbk_V, ofco_coarse_V, boxcarL);
         measure_dumps();
     }
 
+    plotLongLine();
+    print("Measurement of error data for connected DMX modules...");
     measure_error_data(dmx_connected_code);
 
     if (dmxA_connected) {
