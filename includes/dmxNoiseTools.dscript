@@ -16,7 +16,7 @@
 //                              You should have received a copy of the GNU General Public License
 //                              along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // -------------------------------------------------------------------------------------------------------------
-//    email                     laurent.ravera@irap.omp.eu
+//    email                     laurent.ravera@cnrs.fr
 //    @file                     dmxNoiseTools.dscript
 // -------------------------------------------------------------------------------------------------------------
 //    @details
@@ -49,7 +49,7 @@ function global_configuration() {
     print(TAB1 + "Setting the Offset fine to 0");
     for (colId = 0; colId < DMX_NB_COL; colId++) {
         setDMX_sqa_OffsetLSB(colId, OFFSET_LSB_ADU_MIN);
-        setDMX_sqa_OffsetFine(colId, makeArray(DMX_NB_PIX_PER_COL0, 0), makeArray(DMX_NB_PIX_PER_COL0, 0));
+        setDMX_sqa_OffsetFine(colId, makeArray(DMX_NB_PIX_PER_COL, 0), makeArray(DMX_NB_PIX_PER_COL, 0));
     }
 }
 
@@ -94,8 +94,61 @@ function measure_error_data(dmx_connected_code) {
 	waitMs(fileConversionDurationInS*1000);
 }
 
-// -------------------------------------------------------------------------------------------------------------
+
+function measure_noise(fdbk_V, ofco_coarse_V, boxcarL, confName) {
+
+    plotSmallLine();
+    print("/ Noise measurement on error signal");
+    plotSmallLine();
+    print("");
 
     // Opening a new session
     const sessionName = confName + "-BXL" + ("0" + boxcarL).slice(-1) + "_FDBK" + toStringWithNoSigns(fdbk_V, "V") + "_OFCO" + toStringWithNoSigns(ofco_coarse_V, "V");
     sendStartNewSession(sessionName, "");
+
+    // Checking if modules are connected
+    dmxA_connected = dmxAvailable(DMXA);
+    dmxB_connected = dmxAvailable(DMXB);
+
+    if (dmxA_connected && !dmxB_connected) dmx_connected_code = 0;
+    if (!dmxA_connected && dmxB_connected) dmx_connected_code = 1;
+    if (dmxA_connected && dmxB_connected) dmx_connected_code = 2;
+
+    if (dmxA_connected) {
+        plotLongLine();
+        print("Configuration and dump measurements for DMXA...");
+        sendSelectDMX(DMXA);
+        global_configuration();
+        specific_configuration(fdbk_V, ofco_coarse_V, boxcarL);
+        measure_dumps();
+    }
+
+    if (dmxB_connected) {
+        plotLongLine();
+        print("Configuration and dump measurements for DMXB...");
+        sendSelectDMX(DMXB);
+        global_configuration();
+        specific_configuration(fdbk_V, ofco_coarse_V, boxcarL);
+        measure_dumps();
+    }
+
+    plotLongLine();
+    print("Measurement of error data for connected DMX modules...");
+    measure_error_data(dmx_connected_code);
+
+    if (dmxA_connected) {
+        sendSelectDMX(DMXA);
+	    sendToDMXGoToIdleMode();
+    }
+
+    if (dmxB_connected) {
+        sendSelectDMX(DMXB);
+	    sendToDMXGoToIdleMode();
+    }
+
+    print("Processing data ...")
+	output = copyDirToBackupDirAndExecuteBat(analysis_tools_path,".\\SCRIPTS_ANALYSE\\dmx-dm","do_processing.bat")
+
+}
+
+// -------------------------------------------------------------------------------------------------------------

@@ -16,7 +16,7 @@
 //                              You should have received a copy of the GNU General Public License
 //                              along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // -------------------------------------------------------------------------------------------------------------
-//    email                     laurent.ravera@irap.omp.eu
+//    email                     laurent.ravera@cnrs.fr
 //    @file                     noise_ofcoAndError.dscript
 // -------------------------------------------------------------------------------------------------------------
 //    @details
@@ -33,40 +33,25 @@ include(includes_path + "dmxNoiseTools.dscript");
 include(includes_path + "common_constants.dscript");
 
 // -------------------------------------------------------------------------------------------------------------
-
-
 function onAbortScript() {
-	sendToDMXGoToIdleMode();
-	sendStopSession();
 	print("Stopping current session");
+	sendStopSession();
 }
-
-
-function noise_errorOnly() {
-
-    plotSmallLine();
-    print("/ Noise measurement on error signal");
-    plotSmallLine();
-    print("");
-
-    configure_noise_test();
-
-    fdbk_V = 0;
-    ofco_coarse_V = 0;
-    boxcarL = 0;
-    measure_noise_data(fdbk_V, ofco_coarse_V, boxcarL);
-
-    fdbk_V = 0;
-    ofco_coarse_V = 0.5;
-    boxcarL = 0;
-    measure_noise_data(fdbk_V, ofco_coarse_V, boxcarL);
-
-}
-
 
 // -------------------------------------------------------------------------------------------------------------
 
-noise_errorOnly();
+conf_name = "NOISE-OFCO-ERRO";
+
+fdbk_V = 0;
+ofco_coarse_V = 0;
+boxcarL = 0;
+measure_noise(fdbk_V, ofco_coarse_V, boxcarL, conf_name);
+onAbortScript();
+
+fdbk_V = 0;
+ofco_coarse_V = 0.5;
+boxcarL = 0;
+measure_noise(fdbk_V, ofco_coarse_V, boxcarL, conf_name);
 onAbortScript();
 
 // -------------------------------------------------------------------------------------------------------------

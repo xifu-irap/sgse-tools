@@ -16,7 +16,7 @@
 //                              You should have received a copy of the GNU General Public License
 //                              along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // -------------------------------------------------------------------------------------------------------------
-//    email                     laurent.ravera@irap.omp.eu
+//    email                     laurent.ravera@cnrs.fr
 //    @file                     noise_errorOnly.dscript
 // -------------------------------------------------------------------------------------------------------------
 //    @details
@@ -33,74 +33,19 @@ include(includes_path + "dmxNoiseTools.dscript");
 include(includes_path + "common_constants.dscript");
 
 // -------------------------------------------------------------------------------------------------------------
-
-
 function onAbortScript() {
-    print("End of session");
+	print("Stopping current session");
 	sendStopSession();
 }
 
-
-function noise_errorOnly() {
-
-    fdbk_V = 0;
-    ofco_coarse_V = 0;
-    boxcarL = 0;
-
-    plotSmallLine();
-    print("/ Noise measurement on error signal");
-    plotSmallLine();
-    print("");
-
-    // Checking if modules are connected
-    dmxA_connected = dmxAvailable(DMXA);
-    dmxB_connected = dmxAvailable(DMXB);
-
-    if (dmxA_connected && !dmxB_connected) dmx_connected_code = 0;
-    if (!dmxA_connected && dmxB_connected) dmx_connected_code = 1;
-    if (dmxA_connected && dmxB_connected) dmx_connected_code = 2;
-
-    if (dmxA_connected) {
-        plotLongLine();
-        print("Configuration and dump measurements for DMXA...");
-        sendSelectDMX(DMXA);
-        global_configuration();
-        specific_configuration(fdbk_V, ofco_coarse_V, boxcarL);
-        measure_dumps();
-    }
-
-    if (dmxB_connected) {
-        plotLongLine();
-        print("Configuration and dump measurements for DMXB...");
-        sendSelectDMX(DMXB);
-        global_configuration();
-        specific_configuration(fdbk_V, ofco_coarse_V, boxcarL);
-        measure_dumps();
-    }
-
-    plotLongLine();
-    print("Measurement of error data for connected DMX modules...");
-    measure_error_data(dmx_connected_code);
-
-    if (dmxA_connected) {
-        sendSelectDMX(DMXA);
-	    sendToDMXGoToIdleMode();
-    }
-
-    if (dmxB_connected) {
-        sendSelectDMX(DMXB);
-	    sendToDMXGoToIdleMode();
-    }
-
-    print("Processing data ...")
-	output = copyDirToBackupDirAndExecuteBat(analysis_tools_path,".\\SCRIPTS_ANALYSE\\dmx-dm","do_processing.bat")
-
-}
-
-
 // -------------------------------------------------------------------------------------------------------------
 
-noise_errorOnly();
+conf_name = "NOISE-ERRO-ONLY";
+
+fdbk_V = 0;
+ofco_coarse_V = 0;
+boxcarL = 0;
+measure_noise(fdbk_V, ofco_coarse_V, boxcarL, conf_name);
 onAbortScript();
 
 // -------------------------------------------------------------------------------------------------------------
