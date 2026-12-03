@@ -17,7 +17,7 @@
 //                              along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // -------------------------------------------------------------------------------------------------------------
 //    email                     laurent.ravera@cnrs.fr
-//    @file                     dmxCheckTC.dscript
+//    @file                     dreCheckTC.dscript
 // -------------------------------------------------------------------------------------------------------------
 //    @details
 //
@@ -31,6 +31,8 @@ include(includes_path + "dmxTools.dscript");
 include(includes_path + "utilTools.dscript");
 include(includes_path + "common_constants.dscript");
 
+
+// -------------------------------------------------------------------------------------------------------------
 
 /**
  * This function sends a TC for a specific SPI error
@@ -47,12 +49,12 @@ function makeTCError(ERROR_NAME_p, ADDRESS_p, VALUE_p, ERROR_CODE_p) {
     alert("Type enter for the next step...");
 }
 
-
 /**
  * This function makes different kinds of TC errors
  */
-function dmxTCCheck() {
+function dmxCheckTC(DMX) {
 
+    sendSelectDMX(DMX);
     const ADD_DMX_WRONG_ADDRESS = 0x4099;
 
     /******************************************************************************************************************/
@@ -79,17 +81,45 @@ function dmxTCCheck() {
     var ERROR_CODE = SPI_ERROR_PARAMETER_OUT_OF_RANGE;
     makeTCError(ERROR_NAME, ADDRESS, VALUE, ERROR_CODE);
 
-    print("End of test");
 }
 
+/**
+ * This function is called when the script is aborted
+ */
+function onAbortScript() {
 
-// ----- Running the test
-const sessionName = "CHECK-TC-ERRORS--";
+	print("End of script!");
+    sendStopSession();
+}
 
-sendStartNewSession(sessionName, "DMXA");
+/**
+ * This function checks the default values of the registers in the DRE modules
+ */
+function dreCheckTC() {
 
-dmxTCCheck();
+    // Starting the session
+    const sessionName = "CHECK-TC-ERRORS--";
+    sendStartNewSession(sessionName, "");
 
-sendStopSession();
+    // Checking if modules are connected
+    dmxA_connected = dmxAvailable(DMXA);
+    dmxB_connected = dmxAvailable(DMXB);
+
+    // Running the test
+    if (dmxA_connected) {
+        print("Testing DMXA");
+        dmxCheckTC(DMXA);
+    } 
+
+    if (dmxB_connected) {
+        print("Testing DMXB");
+        dmxCheckTC(DMXB);
+    } 
+}
+
+// -------------------------------------------------------------------------------------------------------------
+
+dreCheckTC();
+onAbortScript();
 
 // -------------------------------------------------------------------------------------------------------------

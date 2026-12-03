@@ -17,16 +17,17 @@
 //                              along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // -------------------------------------------------------------------------------------------------------------
 //    email                     laurent.ravera@cnrs.fr
-//    @file                     linearity_fdbkAndError.dscript
+//    @file                     linearity_ofcoAndError.dscript
 // -------------------------------------------------------------------------------------------------------------
 //    @details
 //
-//    This script is used to characterize the linearity of the feedback + error signals linearity.
+//    This script is used to characterize the linearity of the ofco + error signals linearity.
 //    This is a global characterization. The linearity of the error and feedback signals are not characterized
 //    Individualy.
 //    The scan is done in several ietrations to reduce the number of measurements per scan
 //
 // -------------------------------------------------------------------------------------------------------------
+
 
 // imports
 const includes_path = "../../includes/";
@@ -34,16 +35,12 @@ include(includes_path + "dmxTools.dscript");
 include(includes_path + "utilTools.dscript");
 include(includes_path + "common_constants.dscript");
 
+const boxcarL = 3;
 const file_conversion_delay = 1000;
 
 // -------------------------------------------------------------------------------------------------------------
 
 function configure_test_and_measure_nl(boxcarL_p) {
-
-	// setting the MUX_SQ_FB_DELAY
-	const fb_delay = 0;
-	print(TAB1 + "Setting the feedback delay to " + fb_delay);
-	for (var colId = 0; colId < DMX_NB_COL; colId++) setDMX_feedback_delay(colId, fb_delay);
 
 	// setting the SAMPLING_DELAY
 	const samp_delay = 16;
@@ -54,46 +51,62 @@ function configure_test_and_measure_nl(boxcarL_p) {
 	print(TAB1 + "Setting the Boxcar length to " + (boxcarL_p+1) + " samples");
 	setDMX_boxcarLength([boxcarL_p, boxcarL_p, boxcarL_p, boxcarL_p]);
 
-	// Setting the pulse shaping set
-	const pulseShapingSet = 0;
-	print(TAB1 + "Setting the pulse shaping set to " + pulseShapingSet + " (no pulse shaping)");
-	for (colId=0; colId<DMX_NB_COL; colId++) setDMX_pulseShapingSelection(colId, pulseShapingSet);
-
 	print(TAB1 + "Switching the feedback OnOff to ON for all the columns:");
 	setDMX_safeFeedbackOnOff([ON, ON, ON, ON]);
 
-	print(TAB1 + "Setting the feedback mode to TEST PATTERN for all columns and all pixels");
-	fbMode_TPT = makeArray(DMX_NB_PIX_PER_COL, FEEDBACK_MODE_TESTPATTERN);
-	for (colId = 0; colId < DMX_NB_COL; colId++) setDMX_sqm_FBMode(colId, fbMode_TPT);
+	// DEMUX feedback
+	print(TAB1 + "Setting the DMX feedback mode to OPEN_LOOP (FB0 -> FEEDBACK output)...");
+	print(TAB1 + "Setting all the FB0 to 0...");
+	for (var col=0; col<DMX_NB_COL; col++) {
+		setDMX_fb0(col, makeArray(DMX_NB_PIX_PER_COL, 0));
+		setDMX_sqm_FBMode(col, makeArray(DMX_NB_PIX_PER_COL, FEEDBACK_MODE_OPEN_LOOP));
+	}
+
+	print(TAB2 + "Nulling the offset Fine");
+	const offsetFineArray = makeArray(DMX_NB_PIX_PER_COL, 0);
+	for (var colId=0; colId<DMX_NB_COL; colId++) {
+		setDMX_sqa_OffsetLSB(colId, OFFSET_LSB_ADU_MIN);
+		setDMX_sqa_OffsetLSBptr(colId, OFFSET_LSB_ADU_MIN);
+		setDMX_sqa_OffsetFine(colId, offsetFineArray, offsetFineArray);
+	}
 
 	// Setting the test pattern
 	print(TAB1 + "Configuring test pattern..");
-	const a = -1 * Math.pow(2, DMX_NB_BITS_TPT - 1);
-	const b = 1;
-	const c = Math.pow(2, DMX_NB_BITS_TPT - DMX_NB_BITS_DAC_FDBK);
-	const N = Math.round(Math.pow(2, DMX_NB_BITS_DAC_FDBK) * 0.98); // to avoid ADC saturation;
+	const a = -1 * Math.pow(2, DMX_NB_BITS_TPT - 1) + OFFSET_COARSE_ADU_MIN * Math.pow(2, DMX_NB_BITS_TPT - DMX_NB_BITS_DAC_OFCO);
+	const b = 7;
+	const c = Math.pow(2, DMX_NB_BITS_TPT - DMX_NB_BITS_DAC_OFCO);
+	const N = Math.round((Math.pow(2, 16) / c) * 0.91); // to avoid ADC saturation
 
 	const rampPattern = [
 		[a, b, 0, 1],  // plateau at the beginning
 		[a, b, c, N],  // Slope upward
 		[0, 0, 0, 0],  // Nothing
 		[0, 0, 0, 0],  // Nothing
-		[0, 0, 0, 0]   // Nothing
+		[0, 0, 0, 0]  // Nothing
 	];
 	setDMX_testPattern(rampPattern);
 
+	// Setting the ofco with a start value close to the beginning of the scan
+    setDMX_offsetMode(makeArray(DMX_NB_COL, OFFSET_MODE_OFFSET));
+	for (var colId=0; colId<DMX_NB_COL; colId++) {
+		setDMX_sqa_OffsetCoarse(colId, OFFSET_COARSE_ADU_MIN);
+	}
+
 	print(TAB1 + "Setting data acquisition mode to ERROR mode...");
 	sendToDMXGoToErrorSignalMode();
+	waitMs(500);
 
-	print(TAB1 + "Starting the test pattern..");
+    // Switching ofco to TEST PATTERN mode
+	setDMX_offsetMode(makeArray(DMX_NB_COL, OFFSET_MODE_TESTPATTERN));
+
+	print(TAB3 + "Activating the test pattern...");
 	const infinitely = true;
 	const nbTime = 0x9;
-	print(TAB3 + "Activating the test pattern...");
 	setDMX_testPatternEnable(true, infinitely, nbTime);
 
 	nFiles = 1;
 	column_mask = 0xF;
-	filename = "fdbk_lin"
+	filename = "ofco_lin"
 	sendSaveNextScans(nFiles, column_mask, filename);
     waitMs(1000);
 
@@ -109,8 +122,8 @@ function configure_test_and_measure_nl(boxcarL_p) {
 
 function stop_test() {
 	sendToDMXGoToIdleMode();
-	print(TAB1 + "Setting the DMX feedback mode to OPEN_LOOP (FB0 -> FEEDBACK output)...");
-	for (var col=0; col<DMX_NB_COL; col++) setDMX_sqm_FBMode(col, makeArray(DMX_NB_PIX_PER_COL, FEEDBACK_MODE_OPEN_LOOP));
+	print(TAB1 + "Setting the offset mode back to OFFSET");
+	setDMX_offsetMode(makeArray(DMX_NB_COL, OFFSET_MODE_OFFSET));
 }
 
 function onAbortScript() {
@@ -122,16 +135,16 @@ function onAbortScript() {
 /**
  * This function drives the test
  */
-function linearity_fdbkAndError() {
+function linearity_ofcoAndError() {
 
 	const boxcarL = 3;
 
 	plotSmallLine();
-	print("/ Feedback and Error linearity measurement");
+	print("/ Ofco and Error linearity measurement");
 	plotSmallLine();
 	print("");
 
-	const sessionName = "FDBK-ERROR-LIN--BXL"+("0" + boxcarL).slice(-1);
+	const sessionName = "OFCO-ERROR-LIN--BXL"+("0" + boxcarL).slice(-1);
 	sendStartNewSession(sessionName, "");
 
     // Checking if modules are connected
@@ -156,8 +169,9 @@ function linearity_fdbkAndError() {
 
 // -------------------------------------------------------------------------------------------------------------
 
-linearity_fdbkAndError();
-
+linearity_ofcoAndError();
 onAbortScript();
 
 // -------------------------------------------------------------------------------------------------------------
+
+

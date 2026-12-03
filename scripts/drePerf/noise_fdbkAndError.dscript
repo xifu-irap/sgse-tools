@@ -34,7 +34,7 @@ include(includes_path + "common_constants.dscript");
 
 // -------------------------------------------------------------------------------------------------------------
 function onAbortScript() {
-	print("Stopping current session");
+	print("End of test");
 	sendStopSession();
 }
 
