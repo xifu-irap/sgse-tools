@@ -54,7 +54,7 @@ function dreCheckReadWrite(wiki_formating) {
     // Running the test
     if (dmxA_connected) error_count_dmxa = dmxCheckReadWrite(DMXA, wiki_formating);
     if (dmxB_connected) error_count_dmxb = dmxCheckReadWrite(DMXB, wiki_formating);
-    if (ras_connected) error_count_ras = dmxCheckReadWrite(wiki_formating);
+    if (ras_connected) error_count_ras = rasCheckReadWrite(wiki_formating);
 
     // Tests summary
     if (dmxA_connected) print_error_message("DMXA", error_count_dmxa, wiki_formating);
