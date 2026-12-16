@@ -134,8 +134,10 @@ function linearity_fdbkAndError() {
 	sendStartNewSession(sessionName, "");
 
     // Checking if modules are connected
+    ignoreStopOnErrorSetting(); // To avoid pop up messages if modules are not connected
     dmxA_connected = dmxAvailable(DMXA);
     dmxB_connected = dmxAvailable(DMXB);
+    useConfiguredStopOnError(); // Re-activating the StopOnError setting
 
 	if (dmxA_connected) {
 		print("Configuring DMXA for linearity test...");

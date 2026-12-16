@@ -107,8 +107,10 @@ function measure_noise(fdbk_V, ofco_coarse_V, boxcarL, confName) {
     sendStartNewSession(sessionName, "");
 
     // Checking if modules are connected
+    ignoreStopOnErrorSetting(); // To avoid pop up messages if modules are not connected
     dmxA_connected = dmxAvailable(DMXA);
     dmxB_connected = dmxAvailable(DMXB);
+    useConfiguredStopOnError(); // Re-activating the StopOnError setting
 
     if (dmxA_connected && !dmxB_connected) dmx_connected_code = 0;
     if (!dmxA_connected && dmxB_connected) dmx_connected_code = 1;

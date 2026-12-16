@@ -47,9 +47,11 @@ function dreCheckReadWrite(wiki_formating) {
     sendStartNewSession(sessionName, "");
 
     // Checking if modules are connected
+    ignoreStopOnErrorSetting(); // To avoid pop up messages if modules are not connected
     dmxA_connected = dmxAvailable(DMXA);
     dmxB_connected = dmxAvailable(DMXB);
     ras_connected = rasAvailable();
+    useConfiguredStopOnError(); // Re-activating the StopOnError setting
 
     // Running the test
     if (dmxA_connected) error_count_dmxa = dmxCheckReadWrite(DMXA, wiki_formating);
