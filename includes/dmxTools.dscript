@@ -110,6 +110,22 @@ function DMX_text(dmx)
 }
 
 
+function get_dmx_connected_code() {
+
+	// Checking if modules are connected
+	ignoreStopOnErrorSetting(); // To avoid pop up messages if modules are not connected
+	dmxA_connected = dmxAvailable(DMXA);
+	dmxB_connected = dmxAvailable(DMXB);
+	useConfiguredStopOnError(); // Re-activating the StopOnError setting
+
+	if (dmxA_connected && !dmxB_connected) dmx_connected_code = 0;
+    if (!dmxA_connected && dmxB_connected) dmx_connected_code = 1;
+    if (dmxA_connected && dmxB_connected) dmx_connected_code = 2;
+
+	return dmx_connected_code;
+}
+
+
 /**
 * Sets the data acquisition mode (DATA_ACQ_MODE).
 * @param {number} dataAcqMode_p - [0, 7].

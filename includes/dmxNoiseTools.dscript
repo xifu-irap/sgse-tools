@@ -106,17 +106,9 @@ function measure_noise(fdbk_V, ofco_coarse_V, boxcarL, confName) {
     const sessionName = confName + "-BXL" + ("0" + boxcarL).slice(-1) + "_FDBK" + toStringWithNoSigns(fdbk_V, "V") + "_OFCO" + toStringWithNoSigns(ofco_coarse_V, "V");
     sendStartNewSession(sessionName, "");
 
-    // Checking if modules are connected
-    ignoreStopOnErrorSetting(); // To avoid pop up messages if modules are not connected
-    dmxA_connected = dmxAvailable(DMXA);
-    dmxB_connected = dmxAvailable(DMXB);
-    useConfiguredStopOnError(); // Re-activating the StopOnError setting
+    dmx_connected_code = get_dmx_connected_code();
 
-    if (dmxA_connected && !dmxB_connected) dmx_connected_code = 0;
-    if (!dmxA_connected && dmxB_connected) dmx_connected_code = 1;
-    if (dmxA_connected && dmxB_connected) dmx_connected_code = 2;
-
-    if (dmxA_connected) {
+	if (dmx_connected_code === 0 || dmx_connected_code === 2) {
         plotLongLine();
         print("Configuration and dump measurements for DMXA...");
         sendSelectDMX(DMXA);
@@ -125,7 +117,7 @@ function measure_noise(fdbk_V, ofco_coarse_V, boxcarL, confName) {
         measure_dumps();
     }
 
-    if (dmxB_connected) {
+	if (dmx_connected_code === 1 || dmx_connected_code === 2) {
         plotLongLine();
         print("Configuration and dump measurements for DMXB...");
         sendSelectDMX(DMXB);
@@ -138,12 +130,12 @@ function measure_noise(fdbk_V, ofco_coarse_V, boxcarL, confName) {
     print("Measurement of error data for connected DMX modules...");
     measure_error_data(dmx_connected_code);
 
-    if (dmxA_connected) {
+	if (dmx_connected_code === 0 || dmx_connected_code === 2) {
         sendSelectDMX(DMXA);
 	    sendToDMXGoToIdleMode();
     }
 
-    if (dmxB_connected) {
+	if (dmx_connected_code === 1 || dmx_connected_code === 2) {
         sendSelectDMX(DMXB);
 	    sendToDMXGoToIdleMode();
     }

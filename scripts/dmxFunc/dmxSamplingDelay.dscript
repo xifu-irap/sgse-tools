@@ -36,19 +36,15 @@ const file_conversion_delay = 1000;
 /**
  * Configuring the test setup
  *  Sets all the DMX fb0 to the same value except for pixel 0 (in open loop mode)
- *  Sets all the DMX offset to the same value (in open loop mode)
- *  Does a DMX dump
+ *  Switch off the DMX offset
  */
-function configure_test(bxl_p) {
-
-	const fb0 = 0;
+function configure_test(fb_delay) {
 
     print("");
     print("***");
     print("* Configuring setup");
     print("***");
 
-	const fb_delay= -2;
     print(TAB1 + "Setting the MUX_SQ_FB_DELAY to " + fb_delay + "...");
 
     print(TAB1 + "de-activating the pulse shaping...");
@@ -57,7 +53,7 @@ function configure_test(bxl_p) {
     // DEMUX feedback
 	const fbMin = -Math.pow(2, DMX_NB_BITS_DAC_FDBK-1);
 	const fbMax = Math.pow(2, DMX_NB_BITS_DAC_FDBK-1) - 1;
-    const fb = makeArray(DMX_NB_PIX_PER_COL, fbMin);
+    var fb = makeArray(DMX_NB_PIX_PER_COL, fbMin);
     fb[0] = fbMax;
 	print(TAB1 + "Setting the DMX feedback mode to OPEN_LOOP (FB0 -> FEEDBACK output)...");
 	print(TAB1 + "Setting all the set of FB0 to: ");
@@ -88,19 +84,20 @@ function scan_sampling_delay() {
 	const duration = 200;
 	const delta_duration=100;
 
+	// Switching ERROR_ACQ_MODE
+	sendToDMXGoToErrorSignalMode();
+
 	for (var sampDelay=0; sampDelay<20; sampDelay++) {
 
 		print(TAB2 + "Doing a measurement with a SAMPLING DELAY set to " + sampDelay + " ...");
 		for (colId = 0; colId < DMX_NB_COL; colId++) setDMX_sampling_delay(colId, sampDelay);
 
 		// Doing an error file
-		sendToDMXGoToErrorSignalMode();
 		filename = "SamplingDelay_" + ("00" + sampDelay).slice(-2);
 		sendToDMXSaveScienceRaw(filename, duration, 0xF, 0);
 		waitMs(duration + delta_duration);
-
-		sendToDMXGoToIdleMode();
 	}
+	sendToDMXGoToIdleMode();
 }
 
 
@@ -135,7 +132,7 @@ function carac_sampling_delay(boxcarL) {
 	waitMs(file_conversion_delay); // delay for file format conversion
 	print("Processing data ...")
 	output = copyDirToBackupDirAndExecuteBat(analysis_tools_path,".\\SCRIPTS_ANALYSE\\dmx-dm","do_processing.bat")
-	//addToFile(output)
+	sendStopSession();
 
 }
 
@@ -143,26 +140,27 @@ function carac_sampling_delay(boxcarL) {
 /**
  * This function drives the test
  */
-function carac_sampling_delay_and_bxl() {
+function carac_sampling_delay_and_bxl(fb_delay) {
 
 	plotSmallLine();
 	print("/ Sampling delay and boxcar length measurements");
 	plotSmallLine();
 	print("");
 
-	configure_test();
+	configure_test(fb_delay);
 
 	// Scanning the different values of boxcar length
 	for (var bxl=0; bxl<6; bxl+=1) {
 		print(TAB2 + "Characterising BOXCAR_LENGTH = " + bxl + "...");
 		carac_sampling_delay(bxl);
 	}
-
 }
 
 // -------------------------------------------------------------------------------------------------------------
 
-carac_sampling_delay_and_bxl();
+const fb_delay= -2;
+
+carac_sampling_delay_and_bxl(fb_delay);
 
 onAbortScript();
 
