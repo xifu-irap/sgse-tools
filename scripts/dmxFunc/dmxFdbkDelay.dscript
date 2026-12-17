@@ -107,7 +107,7 @@ function onAbortScript() {
 /**
  * This function drives the test
  */
-function carac_feedback_delay() {
+function carac_feedback_delay(dmx) {
 
     plotSmallLine();
 	print("/ Feedback delay measurement");
@@ -121,7 +121,7 @@ function carac_feedback_delay() {
     const start = delay_min;
     const end = delay_max;
 
-    const sessionName = "FDBK-DELAY-----" + toStringWithNoSigns(start,'') + "_" + toStringWithNoSigns(end,'');
+    const sessionName = "FDBK-DELAY-" + DMX_text(dmx) + '_' + toStringWithNoSigns(start,'') + "_" + toStringWithNoSigns(end,'');
     sendStartNewSession(sessionName, "");
 
     // DEMUX configuration
@@ -133,11 +133,30 @@ function carac_feedback_delay() {
     print("Processing data ...")
 
     output = copyDirToBackupDirAndExecuteBat(analysis_tools_path, ".\\SCRIPTS_ANALYSE\\dmx-dm", "do_processing.bat")
+	sendStopSession();
 }
 
 // -------------------------------------------------------------------------------------------------------------
 
-carac_feedback_delay();
+
+dmx_connected_code = get_dmx_connected_code();
+
+if (dmx_connected_code === 0 || dmx_connected_code === 2) {
+    print("");
+    print("***");
+    print("* Feedback delay test for DMXA");
+    print("***");
+    sendSelectDMX(DMXA);
+    carac_feedback_delay(DMXA);
+}
+if (dmx_connected_code === 1 || dmx_connected_code === 2) {
+    print("");
+    print("***");
+    print("* Feedback delay test for DMXB");
+    print("***");
+    sendSelectDMX(DMXB);
+    carac_feedback_delay(DMXA);
+}
 
 onAbortScript();
 
