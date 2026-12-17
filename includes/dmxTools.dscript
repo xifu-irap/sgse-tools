@@ -1091,6 +1091,24 @@ function setDMX_feedback_delay(col_p, feedback_delay_p) {
 }
 
 /**
+* Sets the same feedback delay to the four columns (MUX_SQ_FB_DELAY).
+* @param {number} feedback_delay_p - feedback delay (number of periods of 125MHz clock): S(10, 0) [-512, +40]
+*/
+function setDMX_four_feedback_delay(feedback_delay_p) {
+	const valMin = -512;
+	const valMax = 40;
+	if ((feedback_delay_p < valMin ) || (feedback_delay_p > valMax)) {
+		print("ERROR, the feedback delay is incorrect! --> " + feedback_delay_p);
+		return;
+	}
+	
+	sendToDMXWriteAndReadRegister(ADD_DMX_MUX_SQ_FB_DELAY | 0x0000, feedback_delay_p);
+	sendToDMXWriteAndReadRegister(ADD_DMX_MUX_SQ_FB_DELAY | 0x1000, feedback_delay_p);
+	sendToDMXWriteAndReadRegister(ADD_DMX_MUX_SQ_FB_DELAY | 0x2000, feedback_delay_p);
+	sendToDMXWriteAndReadRegister(ADD_DMX_MUX_SQ_FB_DELAY | 0x3000, feedback_delay_p);
+}
+
+/**
 * Reads the feedback delay (MUX_SQ_FB_DELAY).
 * @param {number} col_p - column number [0, 3]
 * @return {number} feedback_delay - delay of the feedback signal.

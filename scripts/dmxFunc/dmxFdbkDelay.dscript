@@ -83,11 +83,10 @@ function configure_test() {
  */
 function measure_FB_DELAY(fb_delay_p) {
 
-    print("");
-    print("* Setting the FB_DELAY to " + fb_delay_p + " and doing a Dump");
+    print("* FB_DELAY= " + fb_delay_p);
 
     // set the register: MUX_SQ_FB_DELAY
-	for (col=0; col<DMX_NB_COL; col++) setDMX_feedback_delay(col, fb_delay_p);
+    setDMX_four_feedback_delay(fb_delay_p);
 
     // Data acquisition
 	sendToDMXGoToDumpMode();
