@@ -40,11 +40,6 @@ const file_conversion_delay = 1000;
  */
 function configure_test(fb_delay) {
 
-    print("");
-    print("***");
-    print("* Configuring setup");
-    print("***");
-
     print(TAB1 + "Setting the MUX_SQ_FB_DELAY to " + fb_delay + "...");
 
     print(TAB1 + "de-activating the pulse shaping...");
@@ -115,7 +110,6 @@ function carac_sampling_delay(boxcarL, dmx_connected_code) {
 
 	const nbDumpFiles = 8;
 	const sessionName = "SAMP-DELAY-----BXL"+ boxcarL;
-
 	sendStartNewSession(sessionName, "");
 
 	print(TAB1 + "Measuring input signal with dumps...");
@@ -156,10 +150,18 @@ function carac_sampling_delay_and_bxl(fb_delay) {
 	dmx_connected_code = get_dmx_connected_code();
 
 	if (dmx_connected_code === 0 || dmx_connected_code === 2) {
+		print("");
+		print("***");
+		print("* Configuring setup for DMXA");
+		print("***");
 		sendSelectDMX(DMXA);
 		configure_test(fb_delay);
 	}
 	if (dmx_connected_code === 1 || dmx_connected_code === 2) {
+		print("");
+		print("***");
+		print("* Configuring setup for DMXB");
+		print("***");
 		sendSelectDMX(DMXB);
 		configure_test(fb_delay);
 	}
@@ -168,6 +170,15 @@ function carac_sampling_delay_and_bxl(fb_delay) {
 	for (var bxl=0; bxl<6; bxl+=1) {
 		print(TAB2 + "Characterising BOXCAR_LENGTH = " + bxl + "...");
 		carac_sampling_delay(bxl, dmx_connected_code);
+	}
+
+	if (dmx_connected_code === 0 || dmx_connected_code === 2) {
+		sendSelectDMX(DMXA);
+		sendToDMXGoToIdleMode();
+	}
+	if (dmx_connected_code === 1 || dmx_connected_code === 2) {
+		sendSelectDMX(DMXB);
+		sendToDMXGoToIdleMode();
 	}
 }
 
