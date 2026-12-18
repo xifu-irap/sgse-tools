@@ -98,7 +98,7 @@ function onAbortScript() {
 
 // -------------------------------------------------------------------------------------------------------------
 
-const sessionName = "ERRO_BANDSHAPE-------";
+const sessionName = "CUTOFF_ERRO-------";
 startSession(sessionName);
 
 caracErrorBandShape();

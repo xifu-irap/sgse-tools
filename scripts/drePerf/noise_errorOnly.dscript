@@ -41,7 +41,7 @@ function onAbortScript() {
 
 // -------------------------------------------------------------------------------------------------------------
 
-conf_name = "NOISE-ERRO-ONLY";
+conf_name = "NOISE_ERRO-ONLY";
 
 fdbk_V = 0;
 ofco_coarse_V = 0;

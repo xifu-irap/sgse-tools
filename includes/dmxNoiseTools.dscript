@@ -103,7 +103,7 @@ function measure_noise(fdbk_V, ofco_coarse_V, boxcarL, confName) {
     print("");
 
     // Opening a new session
-    const sessionName = confName + "-BXL" + ("0" + boxcarL).slice(-1) + "_FDBK" + toStringWithNoSigns(fdbk_V, "V") + "_OFCO" + toStringWithNoSigns(ofco_coarse_V, "V");
+    const sessionName = confName + "_BXL" + ("0" + boxcarL).slice(-1) + "_FDBK" + toStringWithNoSigns(fdbk_V, "V") + "_OFCO" + toStringWithNoSigns(ofco_coarse_V, "V");
     sendStartNewSession(sessionName, "");
 
     dmx_connected_code = get_dmx_connected_code();

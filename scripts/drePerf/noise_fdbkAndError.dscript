@@ -40,7 +40,7 @@ function onAbortScript() {
 
 // -------------------------------------------------------------------------------------------------------------
 
-conf_name = "NOISE-FDBK-ERRO";
+conf_name = "NOISE_FDBK-ERRO";
 
 fdbk_V = 0;
 ofco_coarse_V = 0;
